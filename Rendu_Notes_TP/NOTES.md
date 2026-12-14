@@ -21,6 +21,8 @@ Enfin, le serveur est petit (2 cœurs, 2 Go de RAM), il ne peut pas se permettre
 4. Le serveur est au Canada alors que les clients sont plutôt en France, ce qui ajoute environ 100 ms de latence à chaque aller-retour.
    Ce problème ne pourra pas être corrigé car on ne touche pas au côté serveur, mais je le mets quand même.
 
+5. La page n'est pas adaptée aux mobiles. Lighthouse signale « Optimize viewport for mobile », et en lisant `app/templates/base.html.twig` on voit qu'il n'y a pas de balise `<meta name="viewport">` dans le `<head>`. Sans cette balise un téléphone affiche la page comme sur un écran d'ordinateur d'environ 980 px de large puis la rétrécit pour qu'elle tienne dans l'écran ce qui entraine que le texte devient minuscule et l'utilisateur doit zoomer.
+
 ## Tests et mesures
 
 ### Hypothèse 1 : les images
@@ -84,6 +86,13 @@ Test réalisé avec le Symfony Profiler, onglets Configuration et Performance, s
 
 Le mode développement est confirmé. Il ajoute du travail à chaque requête (vérification des fichiers, collecte des données pour le Profiler, logs), ce qui alourdit le temps de réponse. Comparé au LCP de 137,9 secondes, cet impact reste mineur, mais un site en production ne doit pas tourner dans ce mode, qui affiche en plus des informations de débogage aux visiteurs.
 
+### Hypothèse 5 : la balise viewport
+
+Test réalisé avec le mode appareil des DevTools et Lighthouse.
+
+En mode mobile la page s'affiche comme sur un écran d'ordinateur puis est rétrécie : le texte est difficile à lire sans zoomer. Lighthouse confirme le problème avec l'alerte « Optimize viewport for mobile », et précise que les interactions tactiles peuvent être retardées de jusqu'à 300 ms. Ce problème n'est pas pris en compte dans le score Lighthouse. Sa correction n'améliorera pas le score mais la lisibilité et la réactivité sur mobile.
+Voir screenshots : `Rendu_Notes_TP/Screenshot/hypothese5_mobile_avant.png` et `Rendu_Notes_TP/Screenshot/hypothese5_lighthouse_avant.png`
+
 ## Solutions
 
 ### Hypothèse 1 : les images
@@ -146,5 +155,10 @@ Non corrigée dans ce TP. La solution serait de passer en `APP_ENV=prod` et de v
 ### Hypothèse 4 : le serveur au Canada
 
 Non corrigée, car elle concerne l'hébergement, auquel nous n'avons pas accès. Une solution serait d'utiliser des serveurs en Europe, pour servir les images plus près des visiteurs.
+
+### Hypothèse 5 : la balise viewport
+
+Ajout de la balise `<meta name="viewport" content="width=device-width, initial-scale=1">` dans le `<head>` de `base.html.twig`. Le navigateur mobile utilise maintenant la vraie largeur de l'écran au lieu de simuler un écran d'ordinateur, et l'alerte Lighthouse « Optimize viewport for mobile » a disparu.
+Voir screenshots : `Rendu_Notes_TP/Screenshot/hypothese5_mobile_apres.png` et `Rendu_Notes_TP/Screenshot/hypothese5_lighthouse_apres.png`
 
 ## Conclusion
