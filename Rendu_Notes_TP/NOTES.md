@@ -116,6 +116,27 @@ Le LCP passe de 137,9 s à 3,1 s, proche du seuil de 2,5 s recommandé par Googl
 
 Voir screenshot : `Rendu_Notes_TP/Screenshot/metrics_hypothese1.png` et `Rendu_Notes_TP/Screenshot/test_performance_hypothese1.png`
 
-### Hypothèse 2
+### Hypothèse 2 : les requêtes SQL
+
+Les boucles du contrôleur ont été remplacées par une seule requête avec des jointures ajoutée dans `GalaxyRepository` :
+
+```sql
+SELECT galaxy.id, galaxy.title, galaxy.description, directus_files.filename_disk
+FROM galaxy
+JOIN modeles_files ON modeles_files.modeles_id = galaxy.modele
+JOIN directus_files ON directus_files.id = modeles_files.directus_files_id
+ORDER BY galaxy.sort, modeles_files.id::int
+```
+
+Elle récupère toutes les galaxies et leurs images en une seule fois. Le contrôleur regroupe ensuite les lignes par galaxie sans faire d'autre requête.La table `modeles` n'est plus interrogée car son `id` est déjà présent dans `galaxy.modele`.
+
+Un index a aussi été ajouté sur `modeles_files.modeles_id` (`app/var/indexes.sql`). Avec le volume actuel, PostgreSQL ne l'utilise pas forcément mais il servira quand la base grandira car ce seront des problèmes dans le futur.
+
+| Métrique     | Avant    | Après   |
+| ------------ | -------- | ------- |
+| Requêtes SQL | 164      | 1       |
+| Temps SQL    | 23,80 ms | 5,04 ms |
+
+Voir screenshot : `Rendu_Notes_TP/Screenshot/result_doctrine_hypothese2.png`
 
 ## Conclusion
