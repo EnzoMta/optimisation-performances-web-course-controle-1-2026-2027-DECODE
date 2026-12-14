@@ -35,7 +35,7 @@ Test réalisé avec l'onglet Network de Chrome, cache désactivé, sur la page `
 On remarque aussi que les images sont envoyées avec le type `text/html` au lieu de `image/jpeg` ou `image/webp`.
 
 Ces mesures confirment l'hypothèse 1 qui sont le poids des images est la cause principale de la lenteur de la page.
-Voir screenshot dans `Rendu_Notes_TP/Screenshot/hypothese1_network.png`
+Voir screenshot dans `Rendu_Notes_TP/Screenshot/hypothese1_avant_network.png`
 
 Test Lighthouse (mobile, navigation privée) :
 
@@ -50,11 +50,11 @@ Test Lighthouse (mobile, navigation privée) :
 
 Le score de 70 sous-estime le problème : le texte s'affiche vite (FCP 1,5 s), mais la plus grande image n'apparaît qu'après 137,9 s (LCP). Lighthouse mesure un poids total de 719 709 KiB (environ 737 Mo), ce qui correspond à la mesure faite dans l'onglet Network. Il recommande d'optimiser la livraison des images, d'utiliser le cache et d'ajouter les attributs `width` et `height` aux images.
 
-Voir screenshot dans `Rendu_Notes_TP/Screenshot/hypothese1_LCP.png` et `Rendu_Notes_TP/Screenshot/hypothese1_opti.png`
+Voir screenshot dans `Rendu_Notes_TP/Screenshot/hypothese1_avant_lighthouse_metriques.png` et `Rendu_Notes_TP/Screenshot/hypothese1_avant_lighthouse_diagnostics.png`
 
 ### Hypothèse 2 : les requêtes SQL
 
-Test réalisé avec le Symfony Profiler, onglet Doctrine, sur la page `/carousel`. (voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese2_profiler.png` )
+Test réalisé avec le Symfony Profiler, onglet Doctrine, sur la page `/carousel`. (voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese2_avant_doctrine.png` )
 
 - 164 requêtes SQL pour une seule page
 - seulement 4 requêtes différentes, répétées en boucle (1 sur `galaxy`, 21 sur `modeles`, 21 sur `modeles_files`, 121 sur `directus_files`)
@@ -76,11 +76,11 @@ Comparé au LCP de 137,9 secondes l'impact actuel est mineur ce n'est pas la cau
 
 Comme expliqué dans les hypothèses on remarque sur le site le Symphony Profiler, de plus on l'avait déjà remarqué dans le code dans le `.env.dist`.
 
-Test réalisé avec le Symfony Profiler, onglets Configuration et Performance, sur la page `/carousel`. (voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese3_env_dev.png` )
+Test réalisé avec le Symfony Profiler, onglets Configuration et Performance, sur la page `/carousel`. (voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese3_avant_configuration.png` )
 
 - Environnement : `dev`, debug activé
 - Temps total d'exécution : 155 ms, dont 44 ms pour l'initialisation de Symfony
-  (voir screen `Rendu_Notes_TP/Screenshot/hypothese3_time_before_change.png`)
+  (voir screen `Rendu_Notes_TP/Screenshot/hypothese3_avant_performance.png`)
 
 Le mode développement est confirmé. Il ajoute du travail à chaque requête (vérification des fichiers, collecte des données pour le Profiler, logs), ce qui alourdit le temps de réponse. Comparé au LCP de 137,9 secondes, cet impact reste mineur, mais un site en production ne doit pas tourner dans ce mode, qui affiche en plus des informations de débogage aux visiteurs.
 
@@ -99,7 +99,7 @@ C'est surtout le redimensionnement qui fait gagner du poids : les originaux font
 Le template utilise maintenant ces nouvelles images. J'ai aussi ajouté `loading="lazy"` pour que les images ne se chargent qu'au défilement. Seule la première grande image, qui détermine le LCP, est chargée en priorité grâce à `fetchpriority="high"`.
 
 Le résultat est visible dès le premier chargement de la page : 27 requêtes au lieu de 130, les suivantes n'arrivant qu'au fur et à mesure du défilement. Le poids transféré passe de 737 Mo à 2,8 Mo, et le chargement se termine en 6,93 s au lieu de 7,59 s.
-Voir screenshot : `Rendu_Notes_TP/Screenshot/resultat_hypothese1.png`
+Voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese1_apres_network.png`
 
 | Métrique                 | Avant   | Après (images) |
 | ------------------------ | ------- | -------------- |
@@ -114,7 +114,7 @@ Voir screenshot : `Rendu_Notes_TP/Screenshot/resultat_hypothese1.png`
 
 Le LCP passe de 137,9 s à 3,1 s, proche du seuil de 2,5 s recommandé par Google. Il reste légèrement au-dessus, car Lighthouse simule un mobile en 4G lente et les images de 1600 px restent plus grandes que nécessaire sur un petit écran. Les résultats de Lighthouse varient d'un test à l'autre : ces chiffres sont ceux du test le plus représentatif, en navigation privée.
 
-Voir screenshot : `Rendu_Notes_TP/Screenshot/metrics_hypothese1.png` et `Rendu_Notes_TP/Screenshot/test_performance_hypothese1.png`
+Voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese1_apres_lighthouse_metriques.png` et `Rendu_Notes_TP/Screenshot/hypothese1_apres_lighthouse_score.png`
 
 ### Hypothèse 2 : les requêtes SQL
 
@@ -137,6 +137,14 @@ Un index a aussi été ajouté sur `modeles_files.modeles_id` (`app/var/indexes.
 | Requêtes SQL | 164      | 1       |
 | Temps SQL    | 23,80 ms | 5,04 ms |
 
-Voir screenshot : `Rendu_Notes_TP/Screenshot/result_doctrine_hypothese2.png`
+Voir screenshot : `Rendu_Notes_TP/Screenshot/hypothese2_apres_doctrine.png`
+
+### Hypothèse 3 : le mode dev
+
+Non corrigée dans ce TP. La solution serait de passer en `APP_ENV=prod` et de vider le cache (`bin/console cache:clear --env=prod`). D'après les mesures son impact est faible comparé à celui des images.
+
+### Hypothèse 4 : le serveur au Canada
+
+Non corrigée, car elle concerne l'hébergement, auquel nous n'avons pas accès. Une solution serait d'utiliser des serveurs en Europe, pour servir les images plus près des visiteurs.
 
 ## Conclusion
