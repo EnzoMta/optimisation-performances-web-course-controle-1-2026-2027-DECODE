@@ -162,3 +162,34 @@ Ajout de la balise `<meta name="viewport" content="width=device-width, initial-s
 Voir screenshots : `Rendu_Notes_TP/Screenshot/hypothese5_mobile_apres.png` et `Rendu_Notes_TP/Screenshot/hypothese5_lighthouse_apres.png`
 
 ## Conclusion
+
+## Conclusion
+
+Les corrections apportées ont fortement amélioré les performances de la page `/carousel`. La cause principale de la lenteur était bien le poids des images. Leur conversion en WebP, leur redimensionnement et le lazy loading améliorent complètement la vitesse de chargement du site. La réduction des requêtes SQL et l'ajout de la balise viewport complètent ces corrections.
+
+| Métrique                   | Avant    | Après   |
+| -------------------------- | -------- | ------- |
+| Score Lighthouse           | 70       | 97      |
+| Largest Contentful Paint   | 137,9 s  | 2,5 s   |
+| First Contentful Paint     | 1,5 s    | 1,1 s   |
+| Total Blocking Time        | 240 ms   | 50 ms   |
+| Cumulative Layout Shift    | 0        | 0.019   |
+| Speed Index                | 1,6 s    | 1,1 s   |
+| Requêtes au chargement     | 130      | 37      |
+| Poids transféré            | 737 Mo   | 3,6 Mo  |
+| Fin du chargement (Finish) | 7,59 s   | 6,59 s  |
+| Requêtes SQL               | 164      | 1       |
+| Temps SQL                  | 23,80 ms | 5,04 ms |
+| Alerte viewport mobile     | Oui      | Non     |
+
+Le temps « Finish » baisse peu (de 7,59 s à 6,59 s), car il réuni aussi des requêtes tardives qui ne concernent pas l'affichage, comme celles de la barre du Profiler. Pour juger la vitesse ressentie par l'utilisateur ce sont le LCP et le poids transféré qui comptent.
+Voir screenshots : `Rendu_Notes_TP/Screenshot/conclusion_network.png` et `Rendu_Notes_TP/Screenshot/conclusion_lighthouse.png`
+
+### Pour aller plus loin
+
+- **Images adaptées à l'écran** : générer plusieurs tailles et utiliser l'attribut `srcset`, pour que les mobiles téléchargent des images plus petites.
+- **Mode production** (hypothèse 3) : passer en `APP_ENV=prod` et compiler les assets avec `asset-map:compile`, ce qui permettrait aussi de mettre les images en cache dans le navigateur.
+- **Page adaptée aux mobiles** : passer sur une seule colonne sur petit écran. Aujourd'hui, les miniatures dépassent de l'écran sur certaines guitares.
+- **Serveurs en Europe** (hypothèse 4), pour réduire la latence liée au serveur situé au Canada.
+- **Alléger le dépôt Git** : supprimer les 109 images inutilisées (225 Mo) et ne plus versionner les originaux. Pour régler le problème du clone ressenti dès le début.
+- **Mettre à jour Symfony** : En regardant la version depuis la racine du projet grâce à cette commande `docker compose exec optimization-php php bin/console --version` j'ai vu que la version 7.2.3 n'est plus maintenue depuis juillet 2025 donc ne reçoit plus de correctif de sécurité.
